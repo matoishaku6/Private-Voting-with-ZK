@@ -175,6 +175,14 @@
         (map-set polls poll-id (merge poll-data {is-finalized: true}))
         (ok true)))
 
+(define-public (finalize-poll-open (poll-id uint))
+    (let ((poll-data (unwrap! (map-get? polls poll-id) (err ERR_POLL_NOT_FOUND)))
+          (current-height stacks-block-height))
+        (asserts! (> current-height (get reveal-end-height poll-data)) (err ERR_POLL_NOT_ENDED))
+        (asserts! (not (get is-finalized poll-data)) (err ERR_POLL_ENDED))
+        (map-set polls poll-id (merge poll-data {is-finalized: true}))
+        (ok true)))
+
 (define-read-only (get-poll (poll-id uint))
     (map-get? polls poll-id))
 
