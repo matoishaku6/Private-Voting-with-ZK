@@ -81,6 +81,14 @@
         (var-set poll-counter poll-id)
         (ok poll-id)))
 
+(define-public (add-eligible-voters (poll-id uint) (new-voters (list 100 principal)))
+    (let ((poll-data (unwrap! (map-get? polls poll-id) (err ERR_POLL_NOT_FOUND)))
+          (current-height stacks-block-height))
+        (asserts! (is-eq tx-sender (get creator poll-data)) (err ERR_NOT_AUTHORIZED))
+        (asserts! (<= current-height (get commit-end-height poll-data)) (err ERR_COMMIT_PERIOD_ENDED))
+        (set-voter-eligibility poll-id new-voters)
+        (ok true)))
+
 (define-public (submit-commitment (poll-id uint) (commitment (buff 32)))
     (let ((poll-data (unwrap! (map-get? polls poll-id) (err ERR_POLL_NOT_FOUND)))
           (current-height stacks-block-height))
