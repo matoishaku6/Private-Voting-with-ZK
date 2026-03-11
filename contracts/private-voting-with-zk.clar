@@ -41,6 +41,8 @@
 
 (define-map poll-delegations {poll-id: uint, delegator: principal} principal)
 
+(define-map poll-metadata uint (string-utf8 256))
+
 (define-private (set-single-voter-eligibility (poll-id uint) (voter principal))
     (map-set voter-eligibility {poll-id: poll-id, voter: voter} true))
 
@@ -193,6 +195,15 @@
 
 (define-read-only (get-poll (poll-id uint))
     (map-get? polls poll-id))
+
+(define-public (set-poll-metadata (poll-id uint) (metadata (string-utf8 256)))
+    (let ((poll-data (unwrap! (map-get? polls poll-id) (err ERR_POLL_NOT_FOUND))))
+        (asserts! (is-eq tx-sender (get creator poll-data)) (err ERR_NOT_AUTHORIZED))
+        (map-set poll-metadata poll-id metadata)
+        (ok true)))
+
+(define-read-only (get-poll-metadata (poll-id uint))
+    (map-get? poll-metadata poll-id))
 
 (define-read-only (get-poll-results (poll-id uint))
     (let ((poll-data (unwrap! (map-get? polls poll-id) (err ERR_POLL_NOT_FOUND))))
